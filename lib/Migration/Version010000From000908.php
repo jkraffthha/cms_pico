@@ -230,7 +230,7 @@ class Version010000From000908 extends SimpleMigrationStep
 		$selectCursor = $this->databaseConnection->getQueryBuilder()
 			->select('id', 'site', 'theme', 'type', 'options')
 			->from(WebsitesRequest::TABLE_NAME)
-			->execute();
+			->executeQuery();
 
 		while ($data = $selectCursor->fetch()) {
 			$websiteTheme = $themesMigrationMap[$data['theme']] ?? $data['theme'];
@@ -256,7 +256,7 @@ class Version010000From000908 extends SimpleMigrationStep
 				$websiteTheme
 			);
 
-			$qbUpdate->execute();
+			$qbUpdate->executeStatement();
 		}
 
 		$selectCursor->closeCursor();

@@ -39,7 +39,7 @@ class NotPermittedResponse extends TemplateResponse
 	{
 		$params = [
 			'message' => $message,
-			'buttonLink' => \OC::$server->getURLGenerator()->linkToDefaultPageUrl(),
+			'buttonLink' => \OCP\Server::get(\OCP\IURLGenerator::class)->linkToDefaultPageUrl(),
 		];
 
 		parent::__construct(Application::APP_NAME, '403', $params, 'guest');

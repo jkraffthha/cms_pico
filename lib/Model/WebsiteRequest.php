@@ -66,7 +66,7 @@ class WebsiteRequest
 	 */
 	public function __construct(Website $website, string $viewer = null, string $page = '', bool $proxyRequest = false)
 	{
-		$this->groupManager = \OC::$server->getGroupManager();
+		$this->groupManager = \OCP\Server::get(\OCP\IGroupManager::class);
 		$this->miscService = \OC::$server->query(MiscService::class);
 
 		$this->website = $website;
@@ -75,7 +75,7 @@ class WebsiteRequest
 		$this->proxyRequest = $proxyRequest;
 
 		if ($this->viewer === null) {
-			$userSession = \OC::$server->getUserSession();
+			$userSession = \OCP\Server::get(\OCP\IUserSession::class);
 			$this->viewer = $userSession->isLoggedIn() ? $userSession->getUser()->getUID() : null;
 		}
 	}
@@ -133,7 +133,8 @@ class WebsiteRequest
 			}
 
 			/** @var OCFolder $viewerOCFolder */
-			$viewerOCFolder = \OC::$server->getUserFolder($this->getViewer());
+			$rootFolder = \OCP\Server::get(\OCP\Files\IRootFolder::class);
+			$viewerOCFolder = $rootFolder->getUserFolder($this->getViewer());
 			$viewerAccessClosure = function (OCNode $node) use ($viewerOCFolder) {
 				$nodeId = $node->getId();
 

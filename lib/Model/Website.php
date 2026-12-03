@@ -93,10 +93,10 @@ class Website extends WebsiteCore
 	 */
 	public function __construct($data = null)
 	{
-		$this->config = \OC::$server->getConfig();
-		$this->userManager = \OC::$server->getUserManager();
-		$this->groupManager = \OC::$server->getGroupManager();
-		$this->urlGenerator = \OC::$server->getURLGenerator();
+		$this->config = \OCP\Server::get(\OCP\IConfig::class);
+		$this->userManager = \OCP\Server::get(\OCP\IUserManager::class);
+		$this->groupManager = \OCP\Server::get(\OCP\IGroupManager::class);
+		$this->urlGenerator = \OCP\Server::get(\OCP\IURLGenerator::class);
 		$this->websitesService = \OC::$server->query(WebsitesService::class);
 		$this->themesService = \OC::$server->query(ThemesService::class);
 		$this->miscService = \OC::$server->query(MiscService::class);

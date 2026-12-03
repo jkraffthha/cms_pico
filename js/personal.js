@@ -172,7 +172,7 @@
 					.text(OC.Util.relativeModifiedDate(time))
 					.addClass('has-tooltip')
 					.attr('title', OC.Util.formatDate(time))
-					.tooltip();
+
 			});
 		},
 
@@ -224,12 +224,125 @@
 				});
 
 				dialog.on('open.CMSPicoWebsiteList', function () {
-					var $inputType = this.$element.find('.input-private-' + (!websitePrivate ? 'public' : 'private')),
-						$inputGroups = this.$element.find('.input-private-groups');
+					var dialogInstance = this,
+        $inputType = this.$element.find(
+                '.input-private-' + (!websitePrivate ? 'public' : 'private')
+        ),
+        $inputGroups = this.$element.find('.input-private-groups'),
+        $search = this.$element.find('.picocms-private-groups-search'),
+        $selected = this.$element.find('.picocms-private-groups-selected'),
+        $results = this.$element.find('.picocms-private-groups-results'),
+        selectedGroups = websiteGroupAccess.slice();
 
-					$inputType.prop('checked', true);
-					$inputGroups.val(websiteGroupAccess.join('|'));
-					OC.Settings.setupGroupsSelect($inputGroups);
+$inputType.prop('checked', true);
+$inputGroups.val(selectedGroups.join('|'));
+
+function updateInput() {
+        $inputGroups.val(selectedGroups.join('|'));
+}
+
+function renderSelected() {
+        $selected.empty();
+
+        selectedGroups.forEach(function (group) {
+                $('<button>')
+                        .attr('type', 'button')
+                        .addClass('picocms-group-selected')
+                        .text(group + ' ×')
+                        .on('click', function () {
+                                selectedGroups = selectedGroups.filter(function (value) {
+                                        return value !== group;
+                                });
+
+                                updateInput();
+                                renderSelected();
+                                loadGroups($search.val());
+                        })
+                        .appendTo($selected);
+        });
+}
+
+function renderResults(groups) {
+        $results.empty();
+
+        groups.forEach(function (group) {
+                if (selectedGroups.indexOf(group) !== -1) {
+                        return;
+                }
+
+                $('<button>')
+                        .attr('type', 'button')
+                        .addClass('picocms-group-result')
+                        .text(group)
+                        .on('click', function () {
+                                selectedGroups.push(group);
+
+                                updateInput();
+                                renderSelected();
+                                loadGroups($search.val());
+                        })
+                        .appendTo($results);
+        });
+}
+
+function loadGroups(search) {
+        fetch(
+                '/ocs/v1.php/cloud/groups?search='
+                + encodeURIComponent(search || '')
+                + '&limit=50',
+                {
+                        credentials: 'same-origin',
+                        headers: {
+                                'OCS-APIRequest': 'true',
+                                'Accept': 'application/json'
+                        }
+                }
+        )
+                .then(function (response) {
+                        if (!response.ok) {
+                                throw new Error(
+                                        'Groups API HTTP ' + response.status
+                                );
+                        }
+
+                        return response.json();
+                })
+                .then(function (response) {
+                        var groups = response
+                                && response.ocs
+                                && response.ocs.data
+                                && response.ocs.data.groups
+                                ? response.ocs.data.groups
+                                : [];
+
+                        renderResults(groups);
+                })
+                .catch(function (error) {
+                        console.error(
+                                'Pico CMS private groups loading failed',
+                                error
+                        );
+
+                        $results
+                                .empty()
+                                .text('Impossible de charger les groupes.');
+                });
+}
+
+var searchTimer;
+
+$search.on('input.CMSPicoPrivateGroups', function () {
+        clearTimeout(searchTimer);
+
+        var search = $(this).val();
+
+        searchTimer = setTimeout(function () {
+                loadGroups(search);
+        }, 250);
+});
+
+renderSelected();
+loadGroups('');
 				});
 
 				dialog.on('submit.CMSPicoWebsiteList', function () {
@@ -409,7 +522,7 @@
 				.removeClass('form-error');
 
 			$submitButton.hide();
-			$loadingButton.show();
+			$loadingButton.addClass('is-loading');
 
 			$.ajax({
 				method: 'POST',
@@ -421,7 +534,7 @@
 				that._formError(jqXHR.responseJSON);
 
 				$submitButton.show();
-				$loadingButton.hide();
+				$loadingButton.removeClass('is-loading');
 			});
 		},
 

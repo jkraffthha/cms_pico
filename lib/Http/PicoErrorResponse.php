@@ -45,9 +45,9 @@ class PicoErrorResponse extends TemplateResponse
 
 		$params = [
 			'message' => $message,
-			'debugMode' => \OC::$server->getSystemConfig()->getValue('debug', false),
-			'remoteAddr' => \OC::$server->getRequest()->getRemoteAddress(),
-			'requestID' => \OC::$server->getRequest()->getId(),
+			'debugMode' => \OCP\Server::get(\OCP\IConfig::class)->getValue('debug', false),
+			'remoteAddr' => \OCP\Server::get(\OCP\IRequest::class)->getRemoteAddress(),
+			'requestID' => \OCP\Server::get(\OCP\IRequest::class)->getId(),
 		];
 
 		if ($this->exception !== null) {

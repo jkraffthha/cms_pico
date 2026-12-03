@@ -66,7 +66,7 @@ class WebsitesRequest
 			->setValue('path', $qb->createNamedParameter($website->getPath()))
 			->setValue('creation', $qb->createFunction('NOW()'));
 
-		$qb->execute();
+		$qb->executeStatement();
 
 		$website->setId($qb->getLastInsertId());
 	}
@@ -90,7 +90,7 @@ class WebsitesRequest
 
 		$this->limitToField($qb, 'id', $website->getId());
 
-		$qb->execute();
+		$qb->executeStatement();
 	}
 
 	/**
@@ -103,7 +103,7 @@ class WebsitesRequest
 
 		$this->limitToField($qb, 'id', $website->getId());
 
-		$qb->execute();
+		$qb->executeStatement();
 	}
 
 	/**
@@ -116,7 +116,7 @@ class WebsitesRequest
 
 		$this->limitToField($qb, 'user_id', $userId);
 
-		$qb->execute();
+		$qb->executeStatement();
 	}
 
 	/**
@@ -129,7 +129,7 @@ class WebsitesRequest
 			->from(WebsitesRequest::TABLE_NAME);
 
 		$websites = [];
-		$cursor = $qb->execute();
+		$cursor = $qb->executeQuery();
 		while ($data = $cursor->fetch()) {
 			$websites[] = $this->createInstance($data);
 		}
@@ -152,7 +152,7 @@ class WebsitesRequest
 		$this->limitToField($qb, 'user_id', $userId);
 
 		$websites = [];
-		$cursor = $qb->execute();
+		$cursor = $qb->executeQuery();
 		while ($data = $cursor->fetch()) {
 			$websites[] = $this->createInstance($data);
 		}
@@ -175,7 +175,7 @@ class WebsitesRequest
 
 		$this->limitToField($qb, 'id', $id);
 
-		$cursor = $qb->execute();
+		$cursor = $qb->executeQuery();
 		$data = $cursor->fetch();
 		$cursor->closeCursor();
 
@@ -200,7 +200,7 @@ class WebsitesRequest
 
 		$this->limitToField($qb, 'site', $site);
 
-		$cursor = $qb->execute();
+		$cursor = $qb->executeQuery();
 		$data = $cursor->fetch();
 		$cursor->closeCursor();
 

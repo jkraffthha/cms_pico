@@ -45,7 +45,7 @@ trait ControllerTrait
 		$this->logger->logException($exception, [ 'app' => Application::APP_NAME, 'level' => 2 ]);
 
 		$data['status'] = 0;
-		if (\OC::$server->getSystemConfig()->getValue('debug', false)) {
+		if (\OCP\Server::get(\OCP\IConfig::class)->getValue('debug', false)) {
 			$data['exception'] = get_class($exception);
 			$data['exceptionMessage'] = $exception->getMessage();
 			$data['exceptionCode'] = $exception->getCode();

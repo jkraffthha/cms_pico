@@ -37,7 +37,7 @@ class StorageUserFolder extends StorageFolder
 	 */
 	public function __construct(string $userId)
 	{
-		$rootFolder = \OC::$server->getRootFolder();
+		$rootFolder = \OCP\Server::get(\OCP\Files\IRootFolder::class);
 		$userFolder = $rootFolder->getUserFolder($userId);
 
 		// make sure that the user's home directory actually exists

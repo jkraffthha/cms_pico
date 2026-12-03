@@ -41,7 +41,7 @@
 
 	<p class="infogroup"><?php p($l->t('More details can be found in the server log.')); ?></p>
 
-	<p><a class="button primary" href="<?php p(\OC::$server->getURLGenerator()->linkTo('', 'index.php')); ?>">
+	<p><a class="button primary" href="<?php p(\OCP\Server::get(\OCP\IURLGenerator::class)->linkTo('', 'index.php')); ?>">
 		<?php p($l->t('Back to %s', [ $theme->getName() ])); ?>
 	</a></p>
 </div>

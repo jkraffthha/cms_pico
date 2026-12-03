@@ -249,10 +249,7 @@
 						compatReason = t('cms_pico', rawCompatReason, itemData.compatReasonData);
 					}
 
-					$icon
-						.tooltip('destroy')
-						.attr('title', compatReason)
-						.tooltip();
+                                        $icon.attr('title', compatReason);
 				}
 			});
 
@@ -322,20 +319,115 @@
 		/**
 		 * @public
 		 */
-		prepare: function () {
-			var that = this,
-				$input = this.$element.find('input');
+prepare: function () {
+        var that = this,
+                $hidden = this.$element.find('input[name="data[limit_groups]"]'),
+                $search = this.$element.find('.picocms-groups-search'),
+                $selected = this.$element.find('.picocms-groups-selected'),
+                $results = this.$element.find('.picocms-groups-results'),
+                selectedGroups = [];
 
-			// loading order is crucial - and Nextcloud loads its own JS settings files last... m(
-			$(function () {
-				OC.Settings.setupGroupsSelect($input);
+        if ($hidden.val()) {
+                selectedGroups = $hidden.val().split('|').filter(function (group) {
+                        return group !== '';
+                });
+        }
 
-				$input.on('change.CMSPicoLimitGroupsForm', function (event) {
-					that.submit();
-				});
-			});
-		},
+        function save() {
+                $hidden.val(selectedGroups.join('|'));
+                that.submit();
+        }
 
+        function renderSelected() {
+                $selected.empty();
+
+                selectedGroups.forEach(function (group) {
+                        $('<button>')
+                                .attr('type', 'button')
+                                .addClass('picocms-group-selected')
+                                .text(group + ' ×')
+                                .on('click', function () {
+                                        selectedGroups = selectedGroups.filter(function (value) {
+                                                return value !== group;
+                                        });
+
+                                        renderSelected();
+                                        loadGroups($search.val());
+                                        save();
+                                })
+                                .appendTo($selected);
+                });
+        }
+
+        function renderResults(groups) {
+                $results.empty();
+
+                groups.forEach(function (group) {
+                        if (selectedGroups.indexOf(group) !== -1) {
+                                return;
+                        }
+
+                        $('<button>')
+                                .attr('type', 'button')
+                                .addClass('picocms-group-result')
+                                .text(group)
+                                .on('click', function () {
+                                        selectedGroups.push(group);
+                                        renderSelected();
+                                        loadGroups($search.val());
+                                        save();
+                                })
+                                .appendTo($results);
+                });
+        }
+
+        function loadGroups(search) {
+                fetch('/ocs/v1.php/cloud/groups?search='
+                        + encodeURIComponent(search || '')
+                        + '&limit=50', {
+                                credentials: 'same-origin',
+                                headers: {
+                                        'OCS-APIRequest': 'true',
+                                        'Accept': 'application/json'
+                                }
+                        })
+                        .then(function (response) {
+                                if (!response.ok) {
+                                        throw new Error('Groups API HTTP ' + response.status);
+                                }
+                                return response.json();
+                        })
+                        .then(function (response) {
+                                var groups = response
+                                        && response.ocs
+                                        && response.ocs.data
+                                        && response.ocs.data.groups
+                                        ? response.ocs.data.groups
+                                        : [];
+
+                                renderResults(groups);
+                        })
+                        .catch(function (error) {
+                                console.error('Pico CMS groups loading failed', error);
+                                $results.empty().text('Impossible de charger les groupes.');
+                        });
+        }
+
+        var searchTimer;
+
+        $search.on('input.CMSPicoLimitGroupsForm', function () {
+                clearTimeout(searchTimer);
+
+                var search = $(this).val();
+
+                searchTimer = setTimeout(function () {
+                        loadGroups(search);
+                }, 250);
+        });
+
+        renderSelected();
+        loadGroups('');
+},
 		/**
 		 * @public
 		 */

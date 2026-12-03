@@ -135,7 +135,7 @@ class PicoAsset
 				$this->secureMimeType = self::$secureMimeTypes[$this->getMimeType()];
 			} else {
 				// fallback to Nextcloud's built-in list of secure mime types
-				$mimeTypeDetector = \OC::$server->getMimeTypeDetector();
+				$mimeTypeDetector = \OCP\Server::get(\OCP\Files\IMimeTypeDetector::class);
 				$this->secureMimeType = $mimeTypeDetector->getSecureMimeType($this->getMimeType());
 			}
 		}

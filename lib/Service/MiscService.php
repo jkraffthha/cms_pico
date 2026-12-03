@@ -206,7 +206,7 @@ class MiscService
 	public function getRandom(int $length = 10, string $prefix = '', string $suffix = ''): string
 	{
 		$randomChars = ISecureRandom::CHAR_UPPER . ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS;
-		$random = \OC::$server->getSecureRandom()->generate($length, $randomChars);
+		$random = \OCP\Server::get(ISecureRandom::class)->generate($length, $randomChars);
 		return ($prefix ? $prefix . '.' : '') . $random . ($suffix ? '.' . $suffix : '');
 	}
 

@@ -34,6 +34,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Group\Events\GroupDeletedEvent;
 use OCP\User\Events\UserDeletedEvent;
 use Psr\Log\LoggerInterface;
+use OCP\App\IAppManager;
 
 class Application extends App
 {
@@ -43,11 +44,16 @@ class Application extends App
 	/**
 	 * @param array $urlParams
 	 */
-	public function __construct(array $urlParams = [])
-	{
-		parent::__construct(self::APP_NAME, $urlParams);
-	}
+public function __construct(array $urlParams = [])
+{
+    $autoload = \dirname(__DIR__, 2) . '/vendor/autoload.php';
 
+    if (is_file($autoload)) {
+        require_once $autoload;
+    }
+
+    parent::__construct(self::APP_NAME, $urlParams);
+}
 	/**
 	 * Registers event listeners.
 	 */
@@ -69,43 +75,46 @@ class Application extends App
 	 *
 	 * @return string
 	 */
-	public static function getAppPath(): string
-	{
-		try {
-			$appManager = \OC::$server->getAppManager();
-			return $appManager->getAppPath(self::APP_NAME);
-		} catch (AppPathNotFoundException $e) {
-			return '';
-		}
-	}
+public static function getAppPath(): string
+{
+    try {
+        /** @var IAppManager $appManager */
+        $appManager = \OC::$server->query(IAppManager::class);
+        return $appManager->getAppPath(self::APP_NAME);
+    } catch (AppPathNotFoundException $e) {
+        return '';
+    }
+}
 
-	/**
-	 * Returns the absolute web path to this app.
-	 *
-	 * @return string
-	 */
-	public static function getAppWebPath(): string
-	{
-		try {
-			$appManager = \OC::$server->getAppManager();
-			return $appManager->getAppWebPath(self::APP_NAME);
-		} catch (AppPathNotFoundException $e) {
-			return '';
-		}
-	}
+/**
+ * Returns the absolute web path to this app.
+ *
+ * @return string
+ */
+public static function getAppWebPath(): string
+{
+    try {
+        /** @var IAppManager $appManager */
+        $appManager = \OC::$server->query(IAppManager::class);
+        return $appManager->getAppWebPath(self::APP_NAME);
+    } catch (AppPathNotFoundException $e) {
+        return '';
+    }
+}
 
-	/**
-	 * Returns the installed version of this app.
-	 *
-	 * @return string
-	 */
-	public static function getAppVersion(): string
-	{
-		try {
-			$appManager = \OC::$server->getAppManager();
-			return $appManager->getAppVersion(self::APP_NAME);
-		} catch (AppPathNotFoundException $e) {
-			return '';
-		}
-	}
+/**
+ * Returns the installed version of this app.
+ *
+ * @return string
+ */
+public static function getAppVersion(): string
+{
+    try {
+        /** @var IAppManager $appManager */
+        $appManager = \OC::$server->query(IAppManager::class);
+        return $appManager->getAppVersion(self::APP_NAME);
+    } catch (AppPathNotFoundException $e) {
+        return '';
+    }
+}
 }

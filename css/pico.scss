@@ -568,3 +568,198 @@
 		display: none;
 	}
 }
+
+/* Nextcloud 35 compatibility: Pico admin list sizing */
+#picocms-themes > .app-content-list,
+#picocms-plugins > .app-content-list,
+#picocms-templates > .app-content-list {
+    width: 800px !important;
+    min-width: 600px !important;
+    max-width: 800px !important;
+    flex: 0 0 800px !important;
+    overflow: visible !important;
+}
+
+/* Nextcloud 35: Pico admin list row layout */
+#picocms-themes .app-content-list-item-line-one,
+#picocms-plugins .app-content-list-item-line-one,
+#picocms-templates .app-content-list-item-line-one {
+    display: grid !important;
+    grid-template-columns: 220px minmax(260px, 1fr) !important;
+    align-items: center !important;
+    column-gap: 24px !important;
+    width: 100% !important;
+}
+
+#picocms-themes .app-content-list-item-line-one > p,
+#picocms-plugins .app-content-list-item-line-one > p,
+#picocms-templates .app-content-list-item-line-one > p {
+    margin: 0 !important;
+    width: auto !important;
+}
+
+#picocms-themes .info-compat,
+#picocms-plugins .info-compat,
+#picocms-templates .info-compat {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+}
+
+#picocms-themes .info-compat .note,
+#picocms-plugins .info-compat .note,
+#picocms-templates .info-compat .note {
+    margin: 0 !important;
+    line-height: 1.4 !important;
+}
+
+
+/* Nextcloud 35: Pico personal form states */
+.picocms-website-form .input-error.message {
+    display: none !important;
+}
+
+.picocms-website-form fieldset.form-error .input-error.message {
+    display: flex !important;
+}
+
+.picocms-website-form .form-submit-loading {
+    display: none !important;
+}
+
+.picocms-website-form .form-submit-loading.is-loading {
+    display: inline-block !important;
+}
+/* Nextcloud 35: Pico groups selector */
+#picocms-limit_groups .picocms-groups-selector {
+    width: min(700px, 100%);
+}
+
+#picocms-limit_groups .picocms-groups-search {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 10px;
+}
+
+#picocms-limit_groups .picocms-groups-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+#picocms-limit_groups .picocms-group-selected {
+    width: auto;
+    min-height: 32px;
+    padding: 4px 10px;
+}
+
+#picocms-limit_groups .picocms-groups-results {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+}
+
+#picocms-limit_groups .picocms-group-result {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    text-align: left;
+    border: 0;
+    border-radius: 0;
+}
+
+/* Nextcloud 35: native Pico dialog */
+.picocms-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.picocms-dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    border-radius: var(--border-radius-large, 10px);
+    background: var(--color-main-background);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.picocms-dialog-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.picocms-dialog-header h2 {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.picocms-dialog-close {
+    flex: 0 0 auto;
+    width: 36px;
+    min-width: 36px;
+    padding: 4px;
+    font-size: 24px;
+}
+
+.picocms-dialog-content {
+    overflow: auto;
+    padding: 20px;
+}
+
+.picocms-dialog-content > .form {
+    width: 100%;
+    max-width: none;
+}
+
+.picocms-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--color-border);
+}
+
+/* Nextcloud 35: private website groups */
+.picocms-private-groups-selector {
+    width: 100%;
+}
+
+.picocms-private-groups-search {
+    width: 100% !important;
+    max-width: none !important;
+    margin-bottom: 10px;
+}
+
+.picocms-private-groups-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.picocms-private-groups-results {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+}

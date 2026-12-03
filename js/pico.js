@@ -161,8 +161,8 @@
 			var $baseElement = $($template.data('replaces') || $template.data('appendTo') || this.$element),
 				$content = $template.octemplate(vars || {}) || $();
 
-			$baseElement.find('.has-tooltip').tooltip('hide');
-			$content.find('.has-tooltip').tooltip();
+// Nextcloud 35: legacy jQuery tooltip removed
+// Native title attributes are retained
 
 			if ((replaceContent !== undefined) ? replaceContent : $template.data('replaces')) {
 				$baseElement.empty();
@@ -502,49 +502,108 @@
 		 * @public
 		 */
 		open: function () {
-			if (this.opened) {
-				// nothing to do
-				return;
-			}
+        if (this.opened) {
+                return;
+        }
 
-			this.$element = this.$template.octemplate($.extend({}, this.templateData, {
-				id: this.dialogId,
-				title: this.title
-			}));
+        this.$element = this.$template.octemplate($.extend({}, this.templateData, {
+                id: this.dialogId,
+                title: this.title
+        }));
 
-			$('#app-content').append(this.$element);
+        var that = this,
+                buttons = this._getButtons();
 
-			var that = this;
-			this.$element.ocdialog({
-				buttons: this._getButtons(),
-				close: function () {
-					that.opened = false;
-					that.close();
-				}
-			});
+        this.$overlay = $('<div>')
+                .addClass('picocms-dialog-overlay');
 
-			this._trigger('open');
-			this.opened = true;
-		},
+        this.$dialog = $('<div>')
+                .addClass('picocms-dialog')
+                .attr('role', 'dialog')
+                .attr('aria-modal', 'true');
 
-		/**
-		 * @public
-		 */
-		submit: function () {
-			this._trigger('submit');
-		},
+        var $header = $('<div>')
+                .addClass('picocms-dialog-header');
 
-		/**
-		 * @public
-		 */
-		close: function () {
-			if (this.opened) {
-				this.$element.ocdialog('close');
-				return;
-			}
+        $('<h2>')
+                .text(this.title)
+                .appendTo($header);
 
-			this._trigger('close');
-		}
+        $('<button>')
+                .attr('type', 'button')
+                .addClass('picocms-dialog-close')
+                .attr('aria-label', t('cms_pico', 'Close'))
+                .text('×')
+                .on('click', function () {
+                        that.close();
+                })
+                .appendTo($header);
+
+        var $content = $('<div>')
+                .addClass('picocms-dialog-content')
+                .append(this.$element);
+
+        var $footer = $('<div>')
+                .addClass('picocms-dialog-footer');
+
+        buttons.forEach(function (button) {
+                var $button = $('<button>')
+                        .attr('type', 'button')
+                        .text(button.text || '');
+
+                if (button.defaultButton) {
+                        $button.addClass('primary');
+                }
+
+                $button.on('click', function (event) {
+                        if (typeof button.click === 'function') {
+                                button.click.call(that, event);
+                        }
+                });
+
+                $footer.append($button);
+        });
+
+        this.$dialog
+                .append($header)
+                .append($content)
+                .append($footer);
+
+        this.$overlay
+                .append(this.$dialog)
+                .appendTo('body');
+
+        this.$overlay.on('click', function (event) {
+                if (event.target === this) {
+                        that.close();
+                }
+        });
+
+        this.opened = true;
+        this._trigger('open');
+},
+
+submit: function () {
+        this._trigger('submit');
+},
+
+close: function () {
+        if (!this.opened) {
+                return;
+        }
+
+        if (this.$overlay) {
+                this.$overlay.remove();
+        }
+
+        this.$overlay = null;
+        this.$dialog = null;
+        this.$element = null;
+        this.opened = false;
+
+        this._trigger('close');
+}
+
 	});
 
 	/**

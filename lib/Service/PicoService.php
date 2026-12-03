@@ -190,7 +190,7 @@ class PicoService
 				'site_title'     => $website->getName(),
 				'base_url'       => $this->getWebsiteUrl($websiteRequest),
 				'rewrite_url'    => true,
-				'debug'          => \OC::$server->getConfig()->getSystemValue('debug', false),
+				'debug'          => \OCP\Server::get(\OCP\IConfig::class)->getSystemValue('debug', false),
 				'timezone'       => $website->getTimeZone(),
 				'theme'          => $website->getTheme(),
 				'themes_url'     => $this->themesService->getThemesUrl(),

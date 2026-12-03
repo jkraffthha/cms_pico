@@ -60,7 +60,7 @@ class StorageFolder extends AbstractStorageNode implements FolderInterface
 	 */
 	public function __construct(OCFolder $folder, string $parentPath = null)
 	{
-		$this->tempManager = \OC::$server->getTempManager();
+		$this->tempManager = \OCP\Server::get(ITempManager::class);
 		$this->scanner = \OC::$server->query(StorageScanner::class);
 
 		parent::__construct($folder, $parentPath);

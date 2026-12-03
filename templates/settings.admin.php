@@ -25,7 +25,7 @@ use OCA\CMSPico\AppInfo\Application;
 
 /** @var $_ array */
 /** @var $l \OCP\IL10N */
-script(Application::APP_NAME, [ 'pico', 'admin' ]);
+script(Application::APP_NAME, [ 'jquery.min', 'octemplate-shim', 'pico', 'admin' ]);
 style(Application::APP_NAME, [ 'fontello', 'pico' ]);
 
 ?>
@@ -73,12 +73,16 @@ style(Application::APP_NAME, [ 'fontello', 'pico' ]);
 				<div>
 					<input type="hidden" class="input select2-placeholder" name="data[limit_groups]"
 							value="<?php p(implode('|', $_['limitGroups'])); ?>" />
-					<div class="message input select2-loading">
-						<div class="icon icon-loading"></div>
-						<div>
-							<p><?php p($l->t('Loading groups…')); ?></p>
-						</div>
-					</div>
+					<div class="picocms-groups-selector">
+    <input
+        type="search"
+        class="input picocms-groups-search"
+        placeholder="<?php p($l->t('Search groups…')); ?>"
+        autocomplete="off" />
+
+    <div class="picocms-groups-selected"></div>
+    <div class="picocms-groups-results"></div>
+</div>
 				</div>
 				<p class="note"><?php p($l->t(
 					'If you wish not to enable all of your users to create personal websites, you can limit Pico CMS '

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\CMSPico\Files;
 
 use OC\Files\Utils\Scanner;
+use OC\Files\SetupManager;
 use OC\ForbiddenException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\NotFoundException;
@@ -42,16 +43,24 @@ class StorageScanner
 	 * @param IEventDispatcher $eventDispatcher
 	 */
 	public function __construct(IDBConnection $connection, IEventDispatcher $eventDispatcher)
-	{
-		$this->connection = \OC::$server->query(IDBConnection::class);
-		$this->eventDispatcher = \OC::$server->query(IEventDispatcher::class);
+{
+    $this->connection = \OC::$server->query(IDBConnection::class);
+    $this->eventDispatcher = \OC::$server->query(IEventDispatcher::class);
 
-		/** @var LoggerInterface $logger */
-		$logger = \OC::$server->query(LoggerInterface::class);
+    /** @var LoggerInterface $logger */
+    $logger = \OC::$server->query(LoggerInterface::class);
 
-		$this->scanner = new Scanner(null, $connection, $eventDispatcher, $logger);
-	}
+    /** @var SetupManager $setupManager */
+    $setupManager = \OCP\Server::get(SetupManager::class);
 
+    $this->scanner = new Scanner(
+        null,
+        $connection,
+        $eventDispatcher,
+        $logger,
+        $setupManager
+    );
+}
 	/**
 	 * @param string $path
 	 * @param bool   $recursive
