@@ -41,6 +41,9 @@ class PicoPageResponse extends Response
 	 */
 	public function __construct(PicoPage $page)
 	{
+
+		parent::__construct();
+
 		$this->page = $page;
 
 		$this->addHeader('Content-Disposition', 'inline; filename=""');
